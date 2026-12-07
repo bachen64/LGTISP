@@ -13,9 +13,9 @@ rem ============================================================
 set "PORT=%~1"
 if "%PORT%"=="" set "PORT=COM3"
 
-set "PIO=C:\Users\ben-an\.platformio\penv\Scripts\pio.exe"
-set "AVRDUDE=C:\Users\ben-an\.platformio\packages\tool-avrdude\avrdude.exe"
-set "CONF=C:\Users\ben-an\.platformio\packages\tool-avrdude\avrdude.conf"
+set "PIO=%USERPROFILE%\.platformio\penv\Scripts\pio.exe"
+set "AVRDUDE=%USERPROFILE%\.platformio\packages\tool-avrdude\avrdude.exe"
+set "CONF=%USERPROFILE%\.platformio\packages\tool-avrdude\avrdude.conf"
 set "FULL=.pio\build\LGTISP\firmware_full.hex"
 
 echo.

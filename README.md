@@ -205,4 +205,4 @@ chrome --headless --disable-gpu --hide-scrollbars ^
 - nulllab arduino_nulllab：<https://github.com/nulllaborg/arduino_nulllab>
 - LGT-Open-ISP：<https://github.com/nulllaborg/LGT-Open-ISP>
 - LarduinoISP：<https://github.com/LGTMCU/LarduinoISP>
-- 板级配置：`C:\Users\ben-an\.platformio\platforms\lgt8f\boards\LGT8F328P.json`
+- 板级配置（PlatformIO lgt8f 平台）：`~/.platformio/platforms/lgt8f/boards/LGT8F328P.json`

@@ -74,9 +74,9 @@ custom_avrdude_force = no        ; yes = 加 -F 忽略签名不符
 
 ## 5. 复核口径
 
-- 板卡/引导 hex 路径：`C:\Users\ben-an\.platformio\platforms\lgt8f\boards\LGT8F328P.json`
-  与 `C:\Users\ben-an\.platformio\packages\framework-lgt8fx\bootloaders\`
-- avrdude：`C:\Users\ben-an\.platformio\packages\tool-avrdude\avrdude.exe`（6.3，2016-09-12 编译）
+- 板卡/引导 hex 路径：`~/.platformio/platforms/lgt8f/boards/LGT8F328P.json`
+  与 `~/.platformio/packages/framework-lgt8fx/bootloaders/`
+- avrdude：`~/.platformio/packages/tool-avrdude/avrdude.exe`（6.3，2016-09-12 编译）
 
 ## 6. 2026-11-26 复盘：六次「假失败」的真相（重要，优先读）
 
@@ -179,8 +179,8 @@ upload_speed = 115200
 配一条独立的手工烧 BL 命令（写在注释里即可，不参与构建）：
 
 ```
-& "D:\Users\ben-an\.platformio\packages\tool-avrdude\avrdude.exe" -p m328p -c stk500v1 -P COM4 -b 19200 `
-  -U "flash:w:D:\Users\ben-an\Documents\PlatformIO\Projects\optiboot\lgt8f328p.hex:i"
+& "$env:USERPROFILE\.platformio\packages\tool-avrdude\avrdude.exe" -p m328p -c stk500v1 -P COM4 -b 19200 `
+  -U "flash:w:optiboot\lgt8f328p.hex:i"
 ```
 
 三条要点：
