@@ -1,0 +1,22 @@
+# Normalize line endings: text files use LF in the repository
+* text=auto eol=lf
+
+# Explicit text types
+*.cpp  text
+*.h    text
+*.c    text
+*.md   text
+*.ini  text
+*.py   text
+*.svg  text
+*.json text
+
+# Windows batch files need CRLF
+*.bat  text eol=crlf
+
+# Binary assets (no EOL conversion)
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.hex  binary
