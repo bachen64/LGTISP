@@ -178,7 +178,7 @@ app 重起即恢复；按板载 RESET 不行（外部复位会让 optiboot 停�
 
 - `docs/wiring-diagram.svg` / `.png`：简化接线图（矢量源 + 渲染图），README 内嵌 PNG；
 - `docs/notes_bootloader.md`：完整历史研究记录（旧 SLT-LGT-ISP 19200 档、假验证判据、
-  57600/115200 两版 optiboot 等），2026-12-06 自 NAS-SVN 归档目录迁入。
+  57600/115200 两版 optiboot 等）。
 - `docs/troubleshooting.md`：实机排障记录（空白板刷写后无输出、ijmp 字寻址结论、
   前 1KB 读限制）。
 
