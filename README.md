@@ -182,22 +182,6 @@ app 重起即恢复；按板载 RESET 不行（外部复位会让 optiboot 停�
 - `docs/troubleshooting.md`：实机排障记录（空白板刷写后无输出、ijmp 字寻址结论、
   前 1KB 读限制）。
 
-### SVG 转 PNG
-
-本机无 Inkscape / ImageMagick / rsvg，用 headless Chrome 按 2 倍分辨率渲染
-（先建一个 1200×880 的 HTML 包装页嵌入 SVG）：
-
-```
-chrome --headless --disable-gpu --hide-scrollbars ^
-  --force-device-scale-factor=2 --window-size=1200,880 ^
-  --default-background-color=FFFFFFFF ^
-  --screenshot=docs/wiring-diagram.png ^
-  file:///D:/.../docs/wiring-diagram-wrapper.html
-```
-
-输出 2400×1760 的 PNG。原始接线照片（`docs/*.jpg`）与包装页仅留本地，已在
-`.gitignore` 排除，不发布。
-
 ## 参考
 
 - avrdude 源码（arduino.c / stk500.c / avr.c）：<https://github.com/avrdudes/avrdude>
