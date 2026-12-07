@@ -9,16 +9,24 @@
 
 ![LGTISP wiring diagram](docs/wiring-diagram.png)
 
-| 编程器 LGTISP（LGT NANO） | 目标板（LGT NANO V3.1） | 线色（示意） |
+| 编程器 LGTISP（LGT NANO） | 目标 6 针 SWD 座 | 线色（示意） |
 |---|---|---|
-| D4（SWC） | SWC | 紫 |
-| D5（RST） | RST | 橙 |
-| D7（SWD） | SWD | 绿 |
-| 5V | 5V | 红 |
-| GND | GND | 黑 |
+| D4（SWC） | SWC（上排右） | 紫 |
+| D5（RST） | RST（上排中） | 橙 |
+| D7（SWD） | SWD（上排左） | 绿 |
+| 5V | 5V（下排中） | 红 |
+| GND | GND（下排右） | 黑 |
+| — | NC（下排左） | 不接 |
 
-编程器上还需插上 **RST–5V 跳帽**（仅在刷编程器自身时才拔）。线色仅为示意，
-实际以引脚标签为准。
+目标板上的 6 针（2×3）SWD 座定义：
+
+```
+上排：SWD | RST | SWC
+下排：NC  | 5V  | GND
+```
+
+编程器上还需把 **RST–5V 跳帽**插到它自己 6 针座的**中间一对**（上 RST、下 5V），
+仅在刷编程器自身时才拔。线色仅为示意，实际以引脚标签为准。
 
 三步即可：
 
@@ -37,6 +45,13 @@
 | 状态灯 | D13（板载 LED） | 编程时亮 |
 
 串口 115200 8N1，板载 CH340 枚举成 COM 口（重插后可能变，需核对）。
+
+**为什么不能用一根 6 针直通排线对插两个 SWD 座？** 编程器固件是在
+`D4/D5/D7`（即 `PD4/PD5/PD7`）上软件位拨 SWD 时序；而芯片自身的硬件 SWD 外设
+在 `PE0`(SWC=D22)、`PE2`(SWD=D23)，外部复位在 `PC6`(D27)，板上 6 针座连的正是
+这组硬件脚（依据框架 `variants/standard/pins_arduino.h` 及 LGT 引脚对照表）。
+所以编程器自己的 6 针座并不被固件驱动，必须从它的 D4/D5/D7 长排针引线到目标
+6 针座（即上面的接法）；两块板的 6 针座直接对插不会工作。
 
 ## 跳帽（重要）
 
@@ -170,17 +185,17 @@ app 重起即恢复；按板载 RESET 不行（外部复位会让 optiboot 停�
 ### SVG 转 PNG
 
 本机无 Inkscape / ImageMagick / rsvg，用 headless Chrome 按 2 倍分辨率渲染
-（先建一个 1200×820 的 HTML 包装页嵌入 SVG）：
+（先建一个 1200×880 的 HTML 包装页嵌入 SVG）：
 
 ```
 chrome --headless --disable-gpu --hide-scrollbars ^
-  --force-device-scale-factor=2 --window-size=1200,820 ^
+  --force-device-scale-factor=2 --window-size=1200,880 ^
   --default-background-color=FFFFFFFF ^
   --screenshot=docs/wiring-diagram.png ^
   file:///D:/.../docs/wiring-diagram-wrapper.html
 ```
 
-输出 2400×1640 的 PNG。原始接线照片（`docs/*.jpg`）与包装页仅留本地，已在
+输出 2400×1760 的 PNG。原始接线照片（`docs/*.jpg`）与包装页仅留本地，已在
 `.gitignore` 排除，不发布。
 
 ## 参考
