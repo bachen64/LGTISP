@@ -1,23 +1,20 @@
 # LGT8F328P Nano — PlatformIO 烧录 Bootloader 记录
 
-> **归档说明（2026-12-06）**：本文件是按时间累积的历史研究记录，已从 NAS-SVN 归档目录
-> 迁入本工程 `docs/`。下文第 6–8 节中关于"协议当意图、arduino/stk500v1 分档、勿用
-> stk500v1 烧 app"等结论，反映的是**旧 SLT-LGT-ISP 与 6.7 及以前固件**的状态；
-> 自 **6.8 固件**起两种协议统一回 `1E 95 0F`、单 env 全自动补写 optiboot，当前工作流
-> 以工程根目录 `README.md` 为准。历史事实与踩坑记录仍然有效，请勿据旧口径回退配置。
+> **归档说明（2026-12-06）**：本文件是按时间累积的历史研究记录，已迁入本工程 `docs/`。下文第 6–8 节中关于"协议当意图、arduino/stk500v1 分档、勿用stk500v1 烧 app"等结论，反映的是**旧 SLT-LGT-ISP 与 6.7 及以前固件**的状态；
+> 自 **6.8 固件**起两种协议统一回 `1E 95 0F`、单 env 全自动补写 optiboot，当前工作流以工程根目录 `README.md` 为准。历史事实与踩坑记录仍然有效，请勿据旧口径回退配置。
 
 > 本机实测环境：Windows，PlatformIO 第三方平台 `lgt8f`（darkautism/pio-lgt8fx v1.0.3）+ `framework-lgt8fx` 2.0.7。
 > 板：LGT8F328P Nano（丝印 V3.1 / 328P-LQFP32）；编程器：SLT-LGT-ISP。
 
 ## 1. 实测可用参数（本机，2026-10-22 验证通过）
 
-| 项 | 值 | 说明 |
-|---|---|---|
-| 编程器端口 | `COM4` | 板载 CH340 口为 COM3，勿混用；重插后须在设备管理器核对 COM 号 |
-| 协议 | `stk500v1` | 串口 AVR ISP |
-| 波特率 | `19200` | 普通 LGTISP 档；非 115200 / 1 Mbps |
-| 片型 | `m328p`（`atmega328p` 亦可） | 签名 `1E 95 0F` 同时对应 ATmega328P 与 LGT8F328P |
-| 引导 hex | `framework-lgt8fx/bootloaders/lgt8fx8p/optiboot_lgt8f328p.hex` | 写入 30720 字节，校验 verified |
+| 项         | 值                                                             | 说明                                                          |
+| ---------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
+| 编程器端口 | `COM4`                                                         | 板载 CH340 口为 COM3，勿混用；重插后须在设备管理器核对 COM 号 |
+| 协议       | `stk500v1`                                                     | 串口 AVR ISP                                                  |
+| 波特率     | `19200`                                                        | 普通 LGTISP 档；非 115200 / 1 Mbps                            |
+| 片型       | `m328p`（`atmega328p` 亦可）                                   | 签名 `1E 95 0F` 同时对应 ATmega328P 与 LGT8F328P              |
+| 引导 hex   | `framework-lgt8fx/bootloaders/lgt8fx8p/optiboot_lgt8f328p.hex` | 写入 30720 字节，校验 verified                                |
 
 握手与写入 avrdude 命令（参数列表直传，避免 shell 引号问题）：
 
@@ -82,36 +79,41 @@ custom_avrdude_force = no        ; yes = 加 -F 忽略签名不符
 
 同一天在两块板上连续做了 6 次 ISP 烧录，每次都报 `verified`，但每次「新会话独立读回」都失败：
 
-| # | 命令结构 | 写入报告 | 独立读回 |
-|---|---|---|---|
-| 1 | 6.3 / m328p / -e | 30720 B verified | 全 0xFF |
-| 2 | 6.3 / m328p / -e | 30720 B verified | 全 0xFF |
-| 3 | 8.0 / lgt8f328p | 1002 B verified | 13 B（仅 EOF） |
-| 4 | 8.3 / lgt328p | 1002 B verified | 0 字节 |
-| 5 | 8.3 / lgt328p | 1002 B verified | 13 B（仅 EOF） |
-| 6 | 6.3 / atmega328p / -D | 8602 B verified | `0xff != 0x0c` @ 0x0000 |
+| #   | 命令结构              | 写入报告         | 独立读回                |
+| --- | --------------------- | ---------------- | ----------------------- |
+| 1   | 6.3 / m328p / -e      | 30720 B verified | 全 0xFF                 |
+| 2   | 6.3 / m328p / -e      | 30720 B verified | 全 0xFF                 |
+| 3   | 8.0 / lgt8f328p       | 1002 B verified  | 13 B（仅 EOF）          |
+| 4   | 8.3 / lgt328p         | 1002 B verified  | 0 字节                  |
+| 5   | 8.3 / lgt328p         | 1002 B verified  | 13 B（仅 EOF）          |
+| 6   | 6.3 / atmega328p / -D | 8602 B verified  | `0xff != 0x0c` @ 0x0000 |
 
 **结论：这些「失败」是读功能的假阴性，不是写失败。芯片实际被正常擦除、正常写入。**
 
 ### 判据错在哪里
+
 SLT-LGT-ISP 在 STK500v1 下的 **flash 读命令不被支持**（`flash:r` / `flash:v` 恒返回 0xFF 或空），
 所以「写入后读回比对」在这一侧永远是假失败。而擦除与写入都是真实生效的。
 
 ### 三个可靠判据（不依赖不可信的 ISP 读取）
+
 1. **LED 行为**：整片擦除（`-e`）后 LED 停止闪烁 = 擦除真生效；再烧回固件恢复闪烁 = 写入真生效。
 2. **串口握手**：bootloader 在芯片里 → 串口发 `0x30 0x20` 回 `0x14 0x10`（STK_INSYNC + STK_OK）。
 3. **走 bootloader 的 verify 可信**：`-c arduino` 上传时的 `8602 bytes of flash verified` 是有效的，
    因为这条路径用的是 bootloader 自己的读命令，不经过编程器的读。
 
 ### 必要条件：板子必须插自己的 USB
+
 只靠编程器 6 针里的 VCC 供电时，能读签名（低功耗）但写 flash 不稳定；
 插上板载 CH340 的 USB 线后一切正常。
 
 ### 端口会变
+
 重插 USB 后，板载串口从 COM3 变成 **COM5**（Windows 重新枚举）。
 `upload_port` / `monitor_port` 每次都要按设备管理器核对，不要沿用旧值。
 
 ### 最终可用流程（2026-11-26 实测通过）
+
 1. **ISP 烧 bootloader**（编程器 COM4，stk500v1）：
    `avrdude -p atmega328p -c stk500v1 -P COM4 -b 19200 -D -U flash:w:optiboot_lgt8f328p.hex:i`
 2. **串口上传固件**（板载 COM5，走 bootloader，arduino 协议）：
@@ -130,6 +132,7 @@ monitor_speed = 115200
 ```
 
 ### 对第 1 节的修订
+
 第 1 节的参数（stk500v1 / 19200 / COM4 / m328p）仍然正确，但 **`30720 bytes of flash verified` 不能作为成功证据**——
 它只是同会话内的假验证。判断是否真烧成功，请用上面三个可靠判据。
 
@@ -147,10 +150,10 @@ monitor_speed = 115200
 
 ### 因此固定的工作流
 
-| 场景 | 命令 / 协议 | 端口 |
-|---|---|---|
+| 场景                                              | 命令 / 协议                                | 端口 |
+| ------------------------------------------------- | ------------------------------------------ | ---- |
 | **BL 丢失时**（芯片空、串口不应答）用编程器烧引导 | `stk500v1` @19200，`pio run -t bootloader` | COM4 |
-| **日常烧应用固件** 用 bootloader 串口上传 | `arduino` @57600，`pio run -t upload` | COM5 |
+| **日常烧应用固件** 用 bootloader 串口上传         | `arduino` @57600，`pio run -t upload`      | COM5 |
 
 `platformio.ini` 日常应保持：
 
@@ -191,6 +194,7 @@ upload_speed = 115200
    标准分发包 `packages\framework-lgt8fx\bootloaders\lgt8fx8p\optiboot_lgt8f328p.hex`（**1002 B**）是 **57600**；
    用户项目内 `Projects\optiboot\lgt8f328p.hex`（**1022 B**）是 **115200**。
    两者数据字节数相差 20 字节，正是波特率配置不同所致（不是格式差异）。
+
    > 更正：原先推测「optiboot 具备 autobaud、两档都可握手」**不成立**——57600 与 115200 分别对应两个不同版本的固件。
 3. **未写 `upload_port`**：PlatformIO 自动扫描串口即可。实际流程中编程器只在第一步（烧引导）时插着，
    之后拔掉，日常上传时系统里只有一个 CH340，自动选口不会错。
